@@ -490,11 +490,10 @@ export class PixelAgentsViewProvider implements vscode.WebviewViewProvider {
 
 	private startExternalScanning(): void {
 		if (this.externalScanTimer) return;
-		const projectDir = getProjectDirPath();
-		if (!projectDir) return;
+		const baseDir = path.join(os.homedir(), '.claude', 'projects');
 
 		this.externalScanTimer = startExternalAgentScanning(
-			projectDir, this.nextAgentId, this.agents,
+			baseDir, this.nextAgentId, this.agents,
 			this.fileWatchers, this.pollingTimers, this.waitingTimers, this.permissionTimers,
 			this.webview, this.persistAgents,
 		);

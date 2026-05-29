@@ -20,7 +20,7 @@ function isFileTracked(filePath: string, agents: Map<number, AgentState>): boole
 }
 
 export function startExternalAgentScanning(
-	projectDir: string,
+	baseDir: string,
 	nextAgentIdRef: { current: number },
 	agents: Map<number, AgentState>,
 	fileWatchers: Map<number, fs.FSWatcher>,
@@ -31,12 +31,39 @@ export function startExternalAgentScanning(
 	persistAgents: () => void,
 ): ReturnType<typeof setInterval> {
 	return setInterval(() => {
+		scanAllProjectDirs(
+			baseDir, nextAgentIdRef, agents,
+			fileWatchers, pollingTimers, waitingTimers, permissionTimers,
+			webview, persistAgents,
+		);
+	}, EXTERNAL_SCAN_INTERVAL_MS);
+}
+
+function scanAllProjectDirs(
+	baseDir: string,
+	nextAgentIdRef: { current: number },
+	agents: Map<number, AgentState>,
+	fileWatchers: Map<number, fs.FSWatcher>,
+	pollingTimers: Map<number, ReturnType<typeof setInterval>>,
+	waitingTimers: Map<number, ReturnType<typeof setTimeout>>,
+	permissionTimers: Map<number, ReturnType<typeof setTimeout>>,
+	webview: vscode.Webview | undefined,
+	persistAgents: () => void,
+): void {
+	let entries: fs.Dirent[];
+	try {
+		entries = fs.readdirSync(baseDir, { withFileTypes: true });
+	} catch { return; }
+
+	for (const entry of entries) {
+		if (!entry.isDirectory()) continue;
+		const projectDir = path.join(baseDir, entry.name);
 		scanForExternalJsonlFiles(
 			projectDir, nextAgentIdRef, agents,
 			fileWatchers, pollingTimers, waitingTimers, permissionTimers,
 			webview, persistAgents,
 		);
-	}, EXTERNAL_SCAN_INTERVAL_MS);
+	}
 }
 
 function scanForExternalJsonlFiles(
