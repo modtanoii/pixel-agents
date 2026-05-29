@@ -1146,8 +1146,10 @@ export function scanExternalDir(
 
 /** Derive a readable folder name from the Claude project dir hash. */
 function folderNameFromProjectDir(dirName: string): string {
-  const parts = dirName.replace(/^-+/, '').split('-');
-  return parts[parts.length - 1] || dirName;
+  const parts = dirName.replace(/^-+/, '').split('-').filter(Boolean);
+  if (parts.length === 0) return dirName;
+  // Take last 2 parts to cover multi-word names like "Nexus-oracle" or "pixel-agents"
+  return parts.slice(-2).join('-');
 }
 
 /** Scan every session root the active provider exposes for active sessions
