@@ -1,0 +1,7 @@
+{
+  "name": "pixel-agents-standalone",
+  "type": "module",
+  "scripts": {
+    "start": "bun run server.ts"
+  }
+}
